@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Meditate Together</title>
+<style>
+  :root {
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --primary: #7c6fcd;
+    --primary-light: #ebe8f9;
+    --primary-dark: #5a4fb3;
+    --accent: #f4a261;
+    --text: #2d2d2d;
+    --text-muted: #888;
+    --text-light: #bbb;
+    --border: #e5e0d8;
+    --success: #5cb85c;
+    --danger: #e74c3c;
+    --warning: #f0ad4e;
+    --admin: #1a1a2e;
+    --shadow: 0 2px 16px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-xs: 6px;
+    --transition: 0.2s ease;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  #app { display: flex; flex-direction: column; min-height: 100vh; }
+  .screen { display: none; flex-direction: column; flex: 1; }
+  .screen.active { display: flex; }
+
+  /* ─── AUTH ─── */
+  #auth-screen {
+    background: linear-gradient(160deg, #ebe8f9 0%, #f5f3ef 50%, #fde8d8 100%);
+    align-items: center; justify-content: center; padding: 24px; min-height: 100vh;
+  }
+  .auth-logo { text-align: center; margin-bottom: 32px; }
+  .auth-logo .lotus { font-size: 56px; margin-bottom: 8px; }
+  .auth-logo h1 { font-size: 26px; font-weight: 700; color: var(--primary-dark); letter-spacing: -0.5px; }
+  .auth-logo p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+  .auth-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 28px 24px; width: 100%; max-width: 380px; }
+  .auth-tabs { display: flex; background: var(--surface2); border-radius: var(--radius-sm); padding: 4px; margin-bottom: 24px; }
+  .auth-tab { flex: 1; text-align: center; padding: 8px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: var(--transition); color: var(--text-muted); }
+  .auth-tab.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow); }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 0.3px; }
+  .form-input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 15px; font-family: var(--font); background: var(--surface); color: var(--text); transition: border-color var(--transition), box-shadow var(--transition); outline: none; }
+  .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+  .emoji-picker-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
+  .emoji-option { font-size: 24px; text-align: center; padding: 6px; border-radius: 8px; cursor: pointer; transition: var(--transition); border: 2px solid transparent; }
+  .emoji-option:hover { background: var(--primary-light); }
+  .emoji-option.selected { border-color: var(--primary); background: var(--primary-light); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 20px; border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; font-family: var(--font); cursor: pointer; border: none; transition: all var(--transition); text-decoration: none; width: 100%; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(124,111,205,0.4); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-secondary { background: var(--surface2); color: var(--text); }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-danger { background: #fdecea; color: var(--danger); }
+  .btn-danger-solid { background: var(--danger); color: white; }
+  .btn-danger-solid:hover { background: #c0392b; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #4cae4c; }
+  .btn-warning { background: var(--warning); color: white; }
+  .btn-accent { background: var(--accent); color: white; }
+  .btn-sm { padding: 8px 14px; font-size: 13px; width: auto; }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+  .error-msg { color: var(--danger); font-size: 13px; margin-top: 12px; text-align: center; min-height: 20px; }
+
+  /* ─── MAIN LAYOUT ─── */
+  #main-screen { background: var(--bg); }
+  .top-bar { background: var(--surface); padding: 16px 20px 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 0 var(--border); position: sticky; top: 0; z-index: 100; }
+  .top-bar-left { display: flex; align-items: center; gap: 10px; }
+  .top-bar .app-logo { font-size: 22px; }
+  .top-bar h2 { font-size: 17px; font-weight: 700; color: var(--text); }
+  .top-bar-right { display: flex; align-items: center; gap: 10px; }
+  .avatar-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; border: 2px solid var(--primary); transition: var(--transition); }
+  .avatar-btn:hover { box-shadow: 0 0 0 3px var(--primary-light); }
+  .page-content { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 90px; }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); display: flex; border-top: 1px solid var(--border); z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 4px 8px; cursor: pointer; transition: var(--transition); border: none; background: none; font-family: var(--font); }
+  .nav-item .nav-icon { font-size: 22px; margin-bottom: 3px; transition: transform var(--transition); }
+  .nav-item .nav-label { font-size: 11px; font-weight: 600; color: var(--text-muted); transition: color var(--transition); }
+  .nav-item.active .nav-label { color: var(--primary); }
+  .nav-item.active .nav-icon { transform: scale(1.15); }
+  .nav-item.admin-nav .nav-label { color: #9b59b6; }
+  .nav-item.admin-nav.active .nav-label { color: #6c3483; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ─── DASHBOARD ─── */
+  .greeting-card { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); border-radius: var(--radius); padding: 20px 22px; color: white; margin-bottom: 20px; position: relative; overflow: hidden; }
+  .greeting-card::before { content: '🌸'; font-size: 80px; position: absolute; right: -8px; top: -12px; opacity: 0.18; }
+  .greeting-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .greeting-card p { font-size: 14px; opacity: 0.85; margin-bottom: 16px; }
+  .streak-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .streak-badge { background: rgba(255,255,255,0.2); border-radius: 20px; padding: 4px 12px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .quote-card { background: var(--surface); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 20px; border-left: 3px solid var(--primary); box-shadow: var(--shadow); }
+  .quote-card p { font-size: 14px; color: var(--text-muted); font-style: italic; line-height: 1.6; }
+  .quote-card span { font-size: 12px; color: var(--text-light); display: block; margin-top: 6px; }
+  .section-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: var(--surface); border-radius: var(--radius-sm); padding: 16px; box-shadow: var(--shadow); text-align: center; }
+  .stat-card .stat-icon { font-size: 28px; margin-bottom: 6px; }
+  .stat-card .stat-value { font-size: 22px; font-weight: 700; color: var(--primary); }
+  .stat-card .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .goal-card { background: var(--surface); border-radius: var(--radius-sm); padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 20px; }
+  .goal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .goal-header span { font-size: 13px; color: var(--text-muted); }
+  .progress-bar { height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 4px; transition: width 0.5s ease; }
+  .recent-log-item { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
+  .log-icon-big { font-size: 28px; }
+  .log-info { flex: 1; }
+  .log-info .log-date { font-size: 12px; color: var(--text-muted); }
+  .log-info .log-desc { font-size: 14px; font-weight: 600; }
+  .log-duration { font-size: 13px; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 4px 10px; border-radius: 20px; }
+
+  /* ─── LOG PAGE ─── */
+  .date-nav { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 20px; box-shadow: var(--shadow); }
+  .date-nav-btn { background: var(--surface2); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
+  .date-nav-btn:hover { background: var(--primary-light); }
+  .date-display { text-align: center; }
+  .date-display .date-main { font-size: 16px; font-weight: 700; }
+  .date-display .date-sub { font-size: 12px; color: var(--text-muted); }
+  .mood-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+  .mood-card { background: var(--surface); border-radius: var(--radius-sm); padding: 18px 14px; text-align: center; cursor: pointer; border: 2.5px solid transparent; transition: all var(--transition); box-shadow: var(--shadow); }
+  .mood-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .mood-card.selected { border-color: var(--primary); background: var(--primary-light); }
+  .mood-card .mood-emoji { font-size: 38px; margin-bottom: 8px; }
+  .mood-card .mood-label { font-size: 13px; font-weight: 700; color: var(--text); }
+  .mood-card .mood-time { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .mood-card.full-width { grid-column: 1 / -1; }
+  .note-area { background: var(--surface); border-radius: var(--radius-sm); padding: 16px; box-shadow: var(--shadow); margin-bottom: 20px; }
+  .note-area textarea { width: 100%; border: 1.5px solid var(--border); border-radius: var(--radius-xs); padding: 10px 12px; font-size: 14px; font-family: var(--font); resize: none; outline: none; color: var(--text); background: var(--surface); }
+  .note-area textarea:focus { border-color: var(--primary); }
+
+  /* ─── LEADERBOARD ─── */
+  .leaderboard-header { background: linear-gradient(135deg, #f4a261 0%, #e76f51 100%); border-radius: var(--radius); padding: 20px; text-align: center; color: white; margin-bottom: 20px; }
+  .leaderboard-header h3 { font-size: 18px; font-weight: 700; }
+  .leaderboard-header p { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin-bottom: 24px; }
+  .podium-item { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .podium-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 6px; border: 3px solid transparent; }
+  .podium-item:nth-child(1) .podium-avatar { border-color: #C0C0C0; width: 44px; height: 44px; }
+  .podium-item:nth-child(2) .podium-avatar { border-color: #FFD700; width: 60px; height: 60px; font-size: 34px; }
+  .podium-item:nth-child(3) .podium-avatar { border-color: #CD7F32; width: 44px; height: 44px; }
+  .podium-name { font-size: 12px; font-weight: 600; max-width: 70px; word-break: break-word; }
+  .podium-time { font-size: 11px; color: var(--text-muted); }
+  .podium-rank { font-size: 20px; }
+  .leaderboard-list { background: var(--surface); border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow); }
+  .lb-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .lb-item:last-child { border-bottom: none; }
+  .lb-item.me { background: var(--primary-light); }
+  .lb-rank { font-size: 16px; font-weight: 800; color: var(--text-muted); width: 24px; text-align: center; }
+  .lb-avatar { font-size: 26px; }
+  .lb-info { flex: 1; }
+  .lb-name { font-size: 14px; font-weight: 600; }
+  .lb-sessions { font-size: 12px; color: var(--text-muted); }
+  .lb-time { font-weight: 700; font-size: 14px; color: var(--primary); }
+
+  /* ─── GROUP SESSION ─── */
+  .session-options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+  .session-opt-card { background: var(--surface); border-radius: var(--radius-sm); padding: 20px 14px; text-align: center; cursor: pointer; box-shadow: var(--shadow); transition: all var(--transition); border: 2px solid transparent; }
+  .session-opt-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .session-opt-card .opt-icon { font-size: 36px; margin-bottom: 8px; }
+  .session-opt-card .opt-title { font-size: 14px; font-weight: 700; }
+  .session-opt-card .opt-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* Live / waiting session cards */
+  .live-session-card { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: var(--radius); padding: 28px 20px; text-align: center; color: white; margin-bottom: 20px; box-shadow: var(--shadow-lg); }
+  .waiting-session-card { background: linear-gradient(135deg, #2d1b69 0%, #1a0e40 100%); border-radius: var(--radius); padding: 28px 20px; text-align: center; color: white; margin-bottom: 20px; box-shadow: var(--shadow-lg); }
+  .session-timer { font-size: 56px; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+  .session-label { font-size: 12px; opacity: 0.6; margin-bottom: 8px; letter-spacing: 1px; text-transform: uppercase; }
+  .session-title-live { font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+  .pulse-ring { width: 80px; height: 80px; border-radius: 50%; border: 3px solid rgba(124,111,205,0.5); margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 36px; animation: pulse 2s ease-in-out infinite; }
+  .waiting-ring { width: 80px; height: 80px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.2); border-top-color: rgba(255,255,255,0.7); margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 36px; animation: spin 3s linear infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(124,111,205,0.4); } 50% { box-shadow: 0 0 0 20px rgba(124,111,205,0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .participants-live { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+  .participant-chip { background: rgba(255,255,255,0.1); border-radius: 20px; padding: 4px 12px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+  .participant-dot { width: 8px; height: 8px; border-radius: 50%; background: #5cb85c; }
+  .participant-dot.waiting { background: var(--warning); }
+  .code-display { background: var(--primary-light); border-radius: var(--radius-sm); padding: 16px; text-align: center; margin-bottom: 16px; }
+  .code-display .code-label { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+  .code-display .code-val { font-size: 32px; font-weight: 800; letter-spacing: 6px; color: var(--primary); }
+  .host-controls { display: flex; flex-direction: column; gap: 10px; }
+  .session-status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+  .status-waiting { background: rgba(240,173,78,0.2); color: var(--warning); border: 1px solid rgba(240,173,78,0.4); }
+  .status-active { background: rgba(92,184,92,0.2); color: #4cae4c; border: 1px solid rgba(92,184,92,0.4); }
+  .host-badge { background: rgba(255,255,255,0.15); border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; }
+
+  /* ─── PROFILE ─── */
+  .profile-hero { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); border-radius: var(--radius); padding: 28px 20px; text-align: center; color: white; margin-bottom: 20px; }
+  .profile-avatar-big { width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 44px; margin: 0 auto 12px; border: 3px solid rgba(255,255,255,0.4); }
+  .profile-hero h2 { font-size: 20px; font-weight: 700; }
+  .profile-hero p { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+  .profile-badges { display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .badge-chip { background: rgba(255,255,255,0.15); border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .profile-section { background: var(--surface); border-radius: var(--radius-sm); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .profile-section h4 { font-size: 14px; font-weight: 700; margin-bottom: 14px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .profile-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .profile-row:last-child { border-bottom: none; }
+  .profile-row-label { font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .profile-row-value { font-size: 14px; color: var(--text-muted); }
+  .heatmap-grid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; margin-top: 10px; }
+  .heatmap-cell { aspect-ratio: 1; border-radius: 3px; background: var(--surface2); }
+  .heatmap-cell.level-1 { background: #d4c8f5; }
+  .heatmap-cell.level-2 { background: #a991ed; }
+  .heatmap-cell.level-3 { background: #7c6fcd; }
+  .heatmap-cell.level-4 { background: #5a4fb3; }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-day { aspect-ratio: 1; border-radius: var(--radius-xs); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; position: relative; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .cal-day.today { border: 2px solid var(--primary); }
+  .cal-day.has-log::after { content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
+  .cal-day.empty { background: transparent; box-shadow: none; }
+  .cal-header-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; }
+  .cal-header-day { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+
+  /* ─── ADMIN ─── */
+  .admin-header { background: linear-gradient(135deg, #1a1a2e 0%, #2d1b69 100%); border-radius: var(--radius); padding: 22px; color: white; margin-bottom: 20px; }
+  .admin-header h3 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .admin-header p { font-size: 13px; opacity: 0.7; margin-top: 4px; }
+  .admin-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .admin-stat { background: var(--surface); border-radius: var(--radius-sm); padding: 14px 16px; box-shadow: var(--shadow); }
+  .admin-stat .as-value { font-size: 24px; font-weight: 800; color: var(--primary); }
+  .admin-stat .as-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .admin-stat .as-icon { font-size: 22px; margin-bottom: 4px; }
+  .admin-user-list { background: var(--surface); border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow); }
+  .admin-user-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background var(--transition); }
+  .admin-user-row:last-child { border-bottom: none; }
+  .admin-user-row:hover { background: var(--surface2); }
+  .admin-user-row:active { background: var(--primary-light); }
+  .aur-avatar { font-size: 28px; }
+  .aur-info { flex: 1; min-width: 0; }
+  .aur-name { font-size: 14px; font-weight: 600; }
+  .aur-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .aur-stats { text-align: right; }
+  .aur-mins { font-size: 14px; font-weight: 700; color: var(--primary); }
+  .aur-sessions { font-size: 11px; color: var(--text-muted); }
+  .aur-chevron { font-size: 18px; color: var(--text-light); margin-left: 4px; }
+  .admin-section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .filter-tabs { display: flex; gap: 6px; }
+  .filter-tab { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: var(--surface); color: var(--text-muted); transition: var(--transition); }
+  .filter-tab.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+  /* Drill-down modal extras */
+  .drill-header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); border-radius: var(--radius-sm); padding: 20px; text-align: center; color: white; margin-bottom: 20px; }
+  .drill-header .d-avatar { font-size: 44px; margin-bottom: 8px; }
+  .drill-header h3 { font-size: 18px; font-weight: 700; }
+  .drill-header p { font-size: 13px; opacity: 0.8; }
+  .drill-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .drill-stat { background: var(--surface2); border-radius: var(--radius-xs); padding: 12px 8px; text-align: center; }
+  .drill-stat .ds-val { font-size: 18px; font-weight: 800; color: var(--primary); }
+  .drill-stat .ds-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .drill-log-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .drill-log-item:last-child { border-bottom: none; }
+
+  /* ─── MODALS ─── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: flex-end; justify-content: center; }
+  .modal-overlay.active { display: flex; }
+  .modal-sheet { background: var(--surface); border-radius: 20px 20px 0 0; padding: 24px; width: 100%; max-width: 480px; animation: slideUp 0.3s ease; max-height: 90vh; overflow-y: auto; }
+  @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+  .duration-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 20px; }
+  .duration-chip { padding: 8px 16px; border-radius: 20px; background: var(--surface2); font-size: 14px; font-weight: 600; cursor: pointer; border: 2px solid transparent; transition: var(--transition); }
+  .duration-chip.selected { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+  /* ─── MISC ─── */
+  .toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 300; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .toast { background: #2d2d2d; color: white; padding: 12px 20px; border-radius: 24px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg); animation: toastIn 0.3s ease; display: flex; align-items: center; gap: 8px; pointer-events: auto; white-space: nowrap; }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+  .spinner-lg { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 40px auto; }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+  .mt-2 { margin-top: 8px; }
+  .mt-4 { margin-top: 16px; }
+  .mb-4 { margin-bottom: 16px; }
+  select.form-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23888' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+  @media (min-width: 480px) { .mood-grid { grid-template-columns: repeat(3, 1fr); } .mood-card.full-width { grid-column: auto; } }
+  @media (min-width: 640px) { .page-content { padding: 24px 28px 90px; } .stats-grid { grid-template-columns: repeat(4, 1fr); } .admin-stats { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ─── AUTH ─── -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-logo">
+    <div class="lotus">🪷</div>
+    <h1>Meditate Together</h1>
+    <p>Track your practice. Grow together.</p>
+  </div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuthTab('login')">Sign In</div>
+      <div class="auth-tab" onclick="switchAuthTab('register')">Register</div>
+    </div>
+    <div id="login-form">
+      <div class="form-group"><label class="form-label">Username</label><input class="form-input" id="login-username" type="text" placeholder="Enter your username" autocapitalize="none"></div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="login-password" type="password" placeholder="Enter your password"></div>
+      <button class="btn btn-primary" onclick="handleLogin()" id="login-btn">Sign In 🌿</button>
+      <div class="error-msg" id="login-error"></div>
+    </div>
+    <div id="register-form" style="display:none">
+      <div class="form-group"><label class="form-label">Display Name</label><input class="form-input" id="reg-name" type="text" placeholder="Your name"></div>
+      <div class="form-group"><label class="form-label">Username</label><input class="form-input" id="reg-username" type="text" placeholder="Choose a username" autocapitalize="none"></div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="reg-password" type="password" placeholder="Create a password"></div>
+      <div class="form-group"><label class="form-label">Choose Your Avatar</label><div class="emoji-picker-grid" id="avatar-picker"></div></div>
+      <div class="form-group"><label class="form-label">Daily Goal</label>
+        <select class="form-input" id="reg-goal">
+          <option value="5">5 min / day</option><option value="10">10 min / day</option>
+          <option value="15" selected>15 min / day</option><option value="20">20 min / day</option><option value="30">30 min / day</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="handleRegister()" id="register-btn">Create Account 🌸</button>
+      <div class="error-msg" id="register-error"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MAIN ─── -->
+<div id="main-screen" class="screen">
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <span class="app-logo">🪷</span>
+      <h2 id="page-title">Home</h2>
+    </div>
+    <div class="top-bar-right">
+      <div class="avatar-btn" id="top-avatar" onclick="navigateTo('profile')"></div>
+    </div>
+  </div>
+
+  <div class="page-content">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="greeting-card">
+        <h2 id="greeting-text">Good morning 🙏</h2>
+        <p id="greeting-sub">Ready for today's practice?</p>
+        <div class="streak-row">
+          <span class="streak-badge">🔥 <span id="streak-count">0</span> day streak</span>
+          <span class="streak-badge">⏱ <span id="total-mins">0</span> min total</span>
+        </div>
+      </div>
+      <div class="quote-card">
+        <p id="daily-quote"></p>
+        <span id="daily-quote-author"></span>
+      </div>
+      <div class="section-title">This Week</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">🧘</div><div class="stat-value" id="stat-sessions">0</div><div class="stat-label">Sessions</div></div>
+        <div class="stat-card"><div class="stat-icon">⏱</div><div class="stat-value" id="stat-mins">0</div><div class="stat-label">Minutes</div></div>
+        <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-value" id="stat-rank">#—</div><div class="stat-label">Rank</div></div>
+        <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-value" id="stat-best">—</div><div class="stat-label">Best</div></div>
+      </div>
+      <div class="goal-card">
+        <div class="goal-header"><span class="section-title" style="margin-bottom:0">Today's Goal</span><span id="goal-progress-text">0 / 0 min</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="goal-fill" style="width:0%"></div></div>
+      </div>
+      <div class="section-title">Recent Activity</div>
+      <div id="recent-activity"><div class="empty-state"><div class="empty-icon">🌱</div><p>No sessions yet.<br>Start your journey!</p></div></div>
+    </div>
+
+    <!-- LOG -->
+    <div class="page" id="page-log">
+      <div class="date-nav">
+        <button class="date-nav-btn" onclick="changeLogDate(-1)">‹</button>
+        <div class="date-display"><div class="date-main" id="log-date-display">Today</div><div class="date-sub" id="log-date-sub"></div></div>
+        <button class="date-nav-btn" onclick="changeLogDate(1)">›</button>
+      </div>
+      <div class="section-title">How did your session go?</div>
+      <div class="mood-grid">
+        <div class="mood-card" data-minutes="0" onclick="selectMood(this)"><div class="mood-emoji">😶</div><div class="mood-label">Not in a mood</div><div class="mood-time">0 min</div></div>
+        <div class="mood-card" data-minutes="5" onclick="selectMood(this)"><div class="mood-emoji">🌱</div><div class="mood-label">Great Start</div><div class="mood-time">5 min</div></div>
+        <div class="mood-card" data-minutes="10" onclick="selectMood(this)"><div class="mood-emoji">🔥</div><div class="mood-label">Keep it Going</div><div class="mood-time">10 min</div></div>
+        <div class="mood-card" data-minutes="15" onclick="selectMood(this)"><div class="mood-emoji">✨</div><div class="mood-label">Wonderful</div><div class="mood-time">15 min</div></div>
+        <div class="mood-card full-width" data-minutes="20" onclick="selectMood(this)"><div class="mood-emoji">🌟</div><div class="mood-label">Pure Awesomeness</div><div class="mood-time">20+ min</div></div>
+      </div>
+      <div class="note-area"><label class="form-label">Reflection (optional)</label><textarea id="session-note" rows="3" placeholder="How did you feel? Any thoughts..."></textarea></div>
+      <button class="btn btn-primary" onclick="saveLog()" id="save-log-btn">Save Session 🌸</button>
+      <div class="divider"></div>
+      <div class="section-title mt-4">This Week's Calendar</div>
+      <div id="mini-calendar" style="margin-top:12px"></div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="page" id="page-leaderboard">
+      <div class="leaderboard-header"><div style="font-size:32px;margin-bottom:6px">🏆</div><h3>Weekly Leaderboard</h3><p id="lb-week-label">This week's champions</p></div>
+      <div id="podium-section" style="margin-bottom:24px"></div>
+      <div class="section-title">All Rankings</div>
+      <div class="leaderboard-list" id="leaderboard-list"><div class="spinner-lg"></div></div>
+    </div>
+
+    <!-- GROUP SESSION -->
+    <div class="page" id="page-group">
+      <!-- Landing view -->
+      <div id="group-home-view">
+        <div style="text-align:center;padding:20px 0 8px;font-size:40px">🧘‍♀️</div>
+        <h3 style="text-align:center;font-size:20px;margin-bottom:6px">Group Meditation</h3>
+        <p style="text-align:center;color:var(--text-muted);font-size:14px;margin-bottom:28px">Meditate together in real time</p>
+        <div class="session-options">
+          <div class="session-opt-card" onclick="showModal('create-session-modal')"><div class="opt-icon">✨</div><div class="opt-title">Host a Session</div><div class="opt-sub">Start a group for others to join</div></div>
+          <div class="session-opt-card" onclick="showModal('join-session-modal')"><div class="opt-icon">🔑</div><div class="opt-title">Join a Session</div><div class="opt-sub">Enter a session code</div></div>
+        </div>
+        <div class="section-title">Active Sessions</div>
+        <div id="active-sessions-list"><div class="empty-state"><div class="empty-icon">🌙</div><p>No active sessions right now.</p></div></div>
+      </div>
+
+      <!-- WAITING ROOM (host hasn't started yet) -->
+      <div id="group-waiting-view" style="display:none">
+        <div class="waiting-session-card">
+          <div class="session-label">WAITING ROOM</div>
+          <div class="session-title-live" id="waiting-session-title">Group Meditation</div>
+          <div class="waiting-ring">🧘</div>
+          <div id="waiting-status-text" style="font-size:15px;opacity:0.8;margin-bottom:8px">Waiting for host to start…</div>
+          <div id="waiting-duration-text" style="font-size:13px;opacity:0.5;margin-bottom:12px"></div>
+          <div class="participants-live" id="waiting-participants"></div>
+        </div>
+        <div class="code-display">
+          <div class="code-label">Share this code so others can join</div>
+          <div class="code-val" id="waiting-code">——</div>
+        </div>
+        <!-- Host-only controls in waiting room -->
+        <div id="host-waiting-controls" class="host-controls" style="display:none">
+          <button class="btn btn-success" onclick="startMeditationForAll()">▶ Start Meditation for Everyone</button>
+          <button class="btn btn-danger" onclick="cancelSession()">✕ Cancel Session</button>
+        </div>
+        <!-- Participant controls in waiting room -->
+        <div id="participant-waiting-controls">
+          <button class="btn btn-secondary" onclick="leaveWaitingRoom()">Leave Waiting Room</button>
+        </div>
+      </div>
+
+      <!-- LIVE MEDITATION (running) -->
+      <div id="group-live-view" style="display:none">
+        <div class="live-session-card">
+          <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px">
+            <span class="session-status-badge status-active">● Live</span>
+            <span id="live-host-badge"></span>
+          </div>
+          <div class="session-title-live" id="live-session-title">Group Meditation</div>
+          <div class="pulse-ring">🧘</div>
+          <div class="session-timer" id="live-timer">00:00</div>
+          <div class="participants-live" id="live-participants"></div>
+        </div>
+        <div class="code-display">
+          <div class="code-label">Session code (late joiners welcome)</div>
+          <div class="code-val" id="live-code">——</div>
+        </div>
+        <!-- Host live controls -->
+        <div id="host-live-controls" class="host-controls" style="display:none">
+          <button class="btn btn-danger-solid" onclick="endSessionForAll()">⏹ End Session for Everyone</button>
+          <button class="btn btn-secondary" onclick="leaveSessionAsHost()">Leave (keep running for others)</button>
+        </div>
+        <!-- Participant live controls -->
+        <div id="participant-live-controls">
+          <button class="btn btn-danger" onclick="leaveSession()">Leave Session</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="page" id="page-admin">
+      <div class="admin-header">
+        <h3>🛡️ Admin Dashboard</h3>
+        <p>All users · All activity</p>
+      </div>
+      <div class="admin-stats" id="admin-stats-grid"><div class="spinner-lg" style="grid-column:1/-1"></div></div>
+      <div class="admin-section-header">
+        <div class="section-title" style="margin-bottom:0">All Users</div>
+        <div class="filter-tabs">
+          <div class="filter-tab active" onclick="setAdminFilter('all',this)">All</div>
+          <div class="filter-tab" onclick="setAdminFilter('week',this)">This Week</div>
+          <div class="filter-tab" onclick="setAdminFilter('streak',this)">Streak</div>
+        </div>
+      </div>
+      <div class="admin-user-list" id="admin-user-list"><div class="spinner-lg"></div></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page" id="page-profile">
+      <div class="profile-hero">
+        <div class="profile-avatar-big" id="profile-avatar-big">🧘</div>
+        <h2 id="profile-display-name">Loading…</h2>
+        <p id="profile-username-tag">@username</p>
+        <div class="profile-badges" id="profile-badges"></div>
+      </div>
+      <div class="profile-section">
+        <h4>Stats</h4>
+        <div class="profile-row"><span class="profile-row-label">🔥 Current Streak</span><span class="profile-row-value" id="ps-streak">0 days</span></div>
+        <div class="profile-row"><span class="profile-row-label">⏱ Total Time</span><span class="profile-row-value" id="ps-total">0 min</span></div>
+        <div class="profile-row"><span class="profile-row-label">🧘 Total Sessions</span><span class="profile-row-value" id="ps-sessions">0</span></div>
+        <div class="profile-row"><span class="profile-row-label">🌟 Best Session</span><span class="profile-row-value" id="ps-best">—</span></div>
+        <div class="profile-row"><span class="profile-row-label">📅 Member Since</span><span class="profile-row-value" id="ps-joined">—</span></div>
+      </div>
+      <div class="profile-section">
+        <h4>Activity (Last 91 Days)</h4>
+        <div class="heatmap-grid" id="heatmap-grid"></div>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:10px;font-size:11px;color:var(--text-muted)">
+          Less <div style="width:12px;height:12px;background:var(--surface2);border-radius:2px"></div>
+          <div style="width:12px;height:12px;background:#d4c8f5;border-radius:2px"></div>
+          <div style="width:12px;height:12px;background:#a991ed;border-radius:2px"></div>
+          <div style="width:12px;height:12px;background:#7c6fcd;border-radius:2px"></div>
+          <div style="width:12px;height:12px;background:#5a4fb3;border-radius:2px"></div> More
+        </div>
+      </div>
+      <div class="profile-section">
+        <h4>Settings</h4>
+        <div class="form-group"><label class="form-label">Daily Goal (minutes)</label>
+          <select class="form-input" id="settings-goal">
+            <option value="5">5 min / day</option><option value="10">10 min / day</option>
+            <option value="15">15 min / day</option><option value="20">20 min / day</option><option value="30">30 min / day</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Avatar</label><div class="emoji-picker-grid" id="settings-avatar-picker"></div></div>
+        <button class="btn btn-secondary mt-4" onclick="saveProfile()">Save Changes</button>
+      </div>
+      <button class="btn btn-danger mt-4" onclick="logout()">Sign Out</button>
+    </div>
+
+  </div><!-- /page-content -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <button class="nav-item active" onclick="navigateTo('home')" id="nav-home"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></button>
+    <button class="nav-item" onclick="navigateTo('log')" id="nav-log"><span class="nav-icon">✍️</span><span class="nav-label">Log</span></button>
+    <button class="nav-item" onclick="navigateTo('leaderboard')" id="nav-leaderboard"><span class="nav-icon">🏆</span><span class="nav-label">Board</span></button>
+    <button class="nav-item" onclick="navigateTo('group')" id="nav-group"><span class="nav-icon">🧘‍♀️</span><span class="nav-label">Group</span></button>
+    <button class="nav-item" onclick="navigateTo('profile')" id="nav-profile"><span class="nav-icon">👤</span><span class="nav-label">Profile</span></button>
+    <button class="nav-item admin-nav" onclick="navigateTo('admin')" id="nav-admin" style="display:none"><span class="nav-icon">🛡️</span><span class="nav-label">Admin</span></button>
+  </nav>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="create-session-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Host a Group Session</div>
+    <div class="form-group"><label class="form-label">Session Name</label><input class="form-input" id="cs-title" placeholder="e.g. Morning Calm" value="Group Meditation"></div>
+    <div class="form-group"><label class="form-label">Duration</label>
+      <div class="duration-chips" id="duration-chips">
+        <div class="duration-chip selected" data-val="5" onclick="selectDuration(this)">5 min</div>
+        <div class="duration-chip" data-val="10" onclick="selectDuration(this)">10 min</div>
+        <div class="duration-chip" data-val="15" onclick="selectDuration(this)">15 min</div>
+        <div class="duration-chip" data-val="20" onclick="selectDuration(this)">20 min</div>
+        <div class="duration-chip" data-val="30" onclick="selectDuration(this)">30 min</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="createSession()">Create Waiting Room ✨</button>
+    <button class="btn btn-secondary mt-2" onclick="hideModal('create-session-modal')">Cancel</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="join-session-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Join a Session</div>
+    <div class="form-group"><label class="form-label">Session Code</label>
+      <input class="form-input" id="join-code" placeholder="Enter 6-character code" maxlength="6" style="text-transform:uppercase;letter-spacing:4px;font-size:20px;font-weight:700;text-align:center">
+    </div>
+    <button class="btn btn-primary" onclick="joinSession()">Join Session 🔑</button>
+    <button class="btn btn-secondary mt-2" onclick="hideModal('join-session-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ADMIN USER DRILL-DOWN MODAL -->
+<div class="modal-overlay" id="user-drill-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="drill-content"><div class="spinner-lg"></div></div>
+    <button class="btn btn-secondary mt-4" onclick="hideModal('user-drill-modal')">Close</button>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════════════════════
+const API_URL = 'https://script.google.com/macros/s/AKfycbybzZl0u199xeqo9Q0P757RXBxgUYNcTQ-6q2yBvn-L7Di1WjeOlCKwtS9S_Ggiuk0zEQ/exec';
+const DEMO_MODE = !API_URL || API_URL === 'YOUR_APPS_SCRIPT_URL_HERE';
+
+// ─── STATE ───────────────────────────────────────────────
+let currentUser = null;
+let logDate = new Date();
+let selectedMood = null;
+let selectedDurationMin = 5;
+let activeSession = null;
+let sessionPollInterval = null;
+let adminFilter = 'all';
+let adminAllData = null; // cache for admin
+
+// ─── CONSTANTS ───────────────────────────────────────────
+const QUOTES = [
+  { text: "The mind is like water. When it's turbulent, it's difficult to see. When it's calm, everything becomes clear.", author: "Prasad Mahes" },
+  { text: "Meditation is not about stopping thoughts, but recognizing that you are more than your thoughts.", author: "Arianna Huffington" },
+  { text: "The present moment is the only moment available to us, and it is the door to all moments.", author: "Thich Nhat Hanh" },
+  { text: "Peace comes from within. Do not seek it without.", author: "Buddha" },
+  { text: "Your calm mind is the ultimate weapon against your challenges.", author: "Bryant McGill" },
+  { text: "Wherever you are, be there totally.", author: "Eckhart Tolle" },
+  { text: "The thing about meditation is: you become more and more you.", author: "David Lynch" },
+  { text: "In today's rush, we all think too much, seek too much, want too much.", author: "Eckhart Tolle" },
+  { text: "Almost everything will work again if you unplug it for a few minutes, including you.", author: "Anne Lamott" },
+  { text: "Feelings come and go like clouds in a windy sky. Conscious breathing is my anchor.", author: "Thich Nhat Hanh" }
+];
+const AVATARS = ['🧘','🦋','🌸','🌺','🌙','⭐','🌊','🍃','🦚','🌻','🪷','🌈','🦁','🐉','🌿','🕊️','🌅','🏔️'];
+const MOOD_MAP = { 0:'😶', 5:'🌱', 10:'🔥', 15:'✨', 20:'🌟' };
+const MOOD_LABELS = { 0:'Not in a mood', 5:'Great Start', 10:'Keep it Going', 15:'Wonderful', 20:'Pure Awesomeness' };
+
+// ─── DEMO DATA ───────────────────────────────────────────
+function initDemoData() {
+  if (!localStorage.getItem('mt_users')) {
+    const users = [
+      { id:'u1', username:'alex', password:hashPw('demo'), displayName:'Alex Chen', avatar:'🧘', goal:15, isAdmin:true, createdAt:daysAgo(45) },
+      { id:'u2', username:'sam', password:hashPw('demo'), displayName:'Sam Rivera', avatar:'🌸', goal:10, isAdmin:false, createdAt:daysAgo(30) },
+      { id:'u3', username:'jordan', password:hashPw('demo'), displayName:'Jordan Lee', avatar:'🦋', goal:20, isAdmin:false, createdAt:daysAgo(20) },
+      { id:'u4', username:'morgan', password:hashPw('demo'), displayName:'Morgan Park', avatar:'🌺', goal:10, isAdmin:false, createdAt:daysAgo(10) },
+    ];
+    localStorage.setItem('mt_users', JSON.stringify(users));
+  }
+  if (!localStorage.getItem('mt_logs')) {
+    const logs = [];
+    const users = JSON.parse(localStorage.getItem('mt_users'));
+    users.forEach(u => {
+      for (let d = 0; d < 28; d++) {
+        if (Math.random() > 0.35) {
+          const mins = [0,5,10,15,20][Math.floor(Math.random()*5)];
+          logs.push({ id:genId(), userId:u.id, date:dateStr(daysAgo(d)), minutes:mins, note:'', loggedAt:daysAgo(d) });
+        }
+      }
+    });
+    localStorage.setItem('mt_logs', JSON.stringify(logs));
+  }
+  if (!localStorage.getItem('mt_sessions')) localStorage.setItem('mt_sessions', JSON.stringify([]));
+}
+
+function daysAgo(n) { const d = new Date(); d.setDate(d.getDate()-n); return d.toISOString(); }
+function dateStr(iso) { return iso.slice(0,10); }
+function genId() { return Math.random().toString(36).slice(2,10); }
+function hashPw(pw) { let h=0; for(let i=0;i<pw.length;i++){h=((h<<5)-h)+pw.charCodeAt(i);h|=0;} return h.toString(16); }
+
+// ─── API LAYER ───────────────────────────────────────────
+async function api(action, data={}) {
+  if (DEMO_MODE) return demoApi(action, data);
+  try {
+    const res = await fetch(API_URL, { method:'POST', body:JSON.stringify({action,...data}), headers:{'Content-Type':'text/plain'} });
+    return await res.json();
+  } catch(e) { return { success:false, error:e.message }; }
+}
+
+function demoApi(action, data) {
+  const users = ()=>JSON.parse(localStorage.getItem('mt_users')||'[]');
+  const logs = ()=>JSON.parse(localStorage.getItem('mt_logs')||'[]');
+  const sessions = ()=>JSON.parse(localStorage.getItem('mt_sessions')||'[]');
+  const saveUsers = u=>localStorage.setItem('mt_users',JSON.stringify(u));
+  const saveLogs = l=>localStorage.setItem('mt_logs',JSON.stringify(l));
+  const saveSessions = s=>localStorage.setItem('mt_sessions',JSON.stringify(s));
+
+  switch(action) {
+    case 'login': {
+      const u = users().find(u=>u.username===data.username&&u.password===hashPw(data.password));
+      if (!u) return {success:false,error:'Invalid username or password'};
+      return {success:true,user:u};
+    }
+    case 'register': {
+      const all=users();
+      if(all.find(u=>u.username===data.username)) return {success:false,error:'Username already taken'};
+      const nu={id:genId(),username:data.username,password:hashPw(data.password),displayName:data.displayName,avatar:data.avatar||'🧘',goal:parseInt(data.goal)||15,isAdmin:all.length===0,createdAt:new Date().toISOString()};
+      all.push(nu); saveUsers(all);
+      return {success:true,user:nu};
+    }
+    case 'getLogs': {
+      return {success:true,logs:logs().filter(l=>l.userId===data.userId)};
+    }
+    case 'saveLog': {
+      const all=logs().filter(l=>!(l.userId===data.userId&&l.date===data.date));
+      all.push({id:genId(),userId:data.userId,date:data.date,minutes:data.minutes,note:data.note||'',loggedAt:new Date().toISOString()});
+      saveLogs(all); return {success:true};
+    }
+    case 'getLeaderboard': {
+      const start=getWeekStart(), end=new Date(); end.setDate(end.getDate()+1);
+      const wl=logs().filter(l=>{const d=new Date(l.date);return d>=start&&d<=end;});
+      const map={};
+      wl.forEach(l=>{if(!map[l.userId])map[l.userId]={minutes:0,sessions:0};map[l.userId].minutes+=l.minutes;if(l.minutes>0)map[l.userId].sessions++;});
+      const result=users().map(u=>({userId:u.id,displayName:u.displayName,avatar:u.avatar,minutes:(map[u.id]||{}).minutes||0,sessions:(map[u.id]||{}).sessions||0})).sort((a,b)=>b.minutes-a.minutes);
+      return {success:true,leaderboard:result};
+    }
+    case 'createSession': {
+      const code=Math.random().toString(36).slice(2,8).toUpperCase();
+      const sess={id:genId(),code,title:data.title,hostId:data.userId,durationMin:data.durationMin,status:'waiting',createdAt:new Date().toISOString(),startedAt:null,participants:[{userId:data.userId,joinedAt:new Date().toISOString()}]};
+      const all=sessions(); all.push(sess); saveSessions(all);
+      return {success:true,session:sess};
+    }
+    case 'joinSession': {
+      const all=sessions();
+      const idx=all.findIndex(s=>s.code===data.code.toUpperCase()&&(s.status==='waiting'||s.status==='active'));
+      if(idx===-1) return {success:false,error:'Session not found or already ended'};
+      if(!all[idx].participants.find(p=>p.userId===data.userId)) all[idx].participants.push({userId:data.userId,joinedAt:new Date().toISOString()});
+      saveSessions(all);
+      return {success:true,session:all[idx]};
+    }
+    case 'startSession': {
+      const all=sessions();
+      const idx=all.findIndex(s=>s.id===data.sessionId&&s.hostId===data.userId);
+      if(idx===-1) return {success:false,error:'Not authorized or session not found'};
+      all[idx].status='active'; all[idx].startedAt=new Date().toISOString();
+      saveSessions(all); return {success:true,session:all[idx]};
+    }
+    case 'endSessionForAll': {
+      const all=sessions();
+      const idx=all.findIndex(s=>s.id===data.sessionId&&s.hostId===data.userId);
+      if(idx===-1) return {success:false,error:'Not authorized'};
+      all[idx].status='ended'; saveSessions(all);
+      return {success:true};
+    }
+    case 'cancelSession': {
+      const all=sessions();
+      const idx=all.findIndex(s=>s.id===data.sessionId&&s.hostId===data.userId);
+      if(idx===-1) return {success:false,error:'Not authorized'};
+      all[idx].status='cancelled'; saveSessions(all);
+      return {success:true};
+    }
+    case 'leaveSession': {
+      const all=sessions();
+      const idx=all.findIndex(s=>s.id===data.sessionId);
+      if(idx>=0){
+        all[idx].participants=all[idx].participants.filter(p=>p.userId!==data.userId);
+        if(all[idx].participants.length===0) all[idx].status='ended';
+      }
+      saveSessions(all); return {success:true};
+    }
+    case 'getSession': {
+      const s=sessions().find(s=>s.id===data.sessionId);
+      if(!s) return {success:false,error:'Not found'};
+      return {success:true,session:s};
+    }
+    case 'getActiveSessions': {
+      const now=new Date();
+      const active=sessions().filter(s=>{
+        if(s.status==='ended'||s.status==='cancelled') return false;
+        if(s.status==='waiting') return true;
+        const elapsed=(now-new Date(s.startedAt))/60000;
+        return elapsed<s.durationMin;
+      });
+      return {success:true,sessions:active};
+    }
+    case 'updateProfile': {
+      const all=users();
+      const idx=all.findIndex(u=>u.id===data.userId);
+      if(idx>=0){if(data.avatar)all[idx].avatar=data.avatar;if(data.goal)all[idx].goal=parseInt(data.goal);saveUsers(all);return {success:true,user:all[idx]};}
+      return {success:false,error:'User not found'};
+    }
+    case 'getAdminStats': {
+      const allUsers=users(), allLogs=logs(), allSessions=sessions();
+      const start=getWeekStart();
+      const weekLogs=allLogs.filter(l=>new Date(l.date)>=start);
+      const totalMins=allLogs.reduce((s,l)=>s+l.minutes,0);
+      const weekMins=weekLogs.reduce((s,l)=>s+l.minutes,0);
+      const totalSessions=allLogs.filter(l=>l.minutes>0).length;
+      const activeToday=new Set(allLogs.filter(l=>l.date===formatDate(new Date())&&l.minutes>0).map(l=>l.userId)).size;
+      const activeSessions=allSessions.filter(s=>s.status==='active'||s.status==='waiting').length;
+
+      // per-user stats
+      const userStats=allUsers.map(u=>{
+        const ul=allLogs.filter(l=>l.userId===u.id);
+        const wl=ul.filter(l=>new Date(l.date)>=start);
+        const streak=calcStreak(ul);
+        const totalM=ul.reduce((s,l)=>s+l.minutes,0);
+        const weekM=wl.reduce((s,l)=>s+l.minutes,0);
+        const sessions=ul.filter(l=>l.minutes>0).length;
+        const lastActive=ul.length?ul.sort((a,b)=>b.date.localeCompare(a.date))[0].date:'—';
+        const best=ul.length?Math.max(...ul.map(l=>l.minutes)):0;
+        return {...u,streak,totalMins:totalM,weekMins:weekM,sessions,lastActive,best,recentLogs:ul.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7)};
+      });
+      return {success:true,stats:{totalUsers:allUsers.length,totalMins,weekMins,totalSessions,activeToday,activeSessions,userStats}};
+    }
+  }
+  return {success:false,error:'Unknown action'};
+}
+
+function getWeekStart() {
+  const now=new Date(), day=now.getDay(), diff=now.getDate()-day+(day===0?-6:1);
+  const monday=new Date(now); monday.setDate(diff); monday.setHours(0,0,0,0); return monday;
+}
+
+// ─── AUTH ─────────────────────────────────────────────────
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('login-form').style.display=tab==='login'?'block':'none';
+  document.getElementById('register-form').style.display=tab==='register'?'block':'none';
+}
+async function handleLogin() {
+  const username=document.getElementById('login-username').value.trim(), password=document.getElementById('login-password').value;
+  const errEl=document.getElementById('login-error'); errEl.textContent='';
+  if(!username||!password){errEl.textContent='Please fill in all fields';return;}
+  const btn=document.getElementById('login-btn'); btn.textContent='Signing in…'; btn.disabled=true;
+  const res=await api('login',{username,password});
+  btn.textContent='Sign In 🌿'; btn.disabled=false;
+  if(res.success){currentUser=res.user;localStorage.setItem('mt_current_user',JSON.stringify(currentUser));enterApp();}
+  else errEl.textContent=res.error||'Login failed';
+}
+async function handleRegister() {
+  const displayName=document.getElementById('reg-name').value.trim(), username=document.getElementById('reg-username').value.trim(), password=document.getElementById('reg-password').value, goal=document.getElementById('reg-goal').value;
+  const errEl=document.getElementById('register-error'); errEl.textContent='';
+  if(!displayName||!username||!password){errEl.textContent='Please fill in all fields';return;}
+  if(username.length<3){errEl.textContent='Username must be at least 3 characters';return;}
+  if(password.length<4){errEl.textContent='Password must be at least 4 characters';return;}
+  const btn=document.getElementById('register-btn'); btn.textContent='Creating…'; btn.disabled=true;
+  const avatar=document.querySelector('#avatar-picker .emoji-option.selected')?.textContent||'🧘';
+  const res=await api('register',{displayName,username,password,avatar,goal});
+  btn.textContent='Create Account 🌸'; btn.disabled=false;
+  if(res.success){currentUser=res.user;localStorage.setItem('mt_current_user',JSON.stringify(currentUser));enterApp();}
+  else errEl.textContent=res.error||'Registration failed';
+}
+function logout() {
+  if(!confirm('Sign out?')) return;
+  currentUser=null; localStorage.removeItem('mt_current_user');
+  if(sessionPollInterval) clearInterval(sessionPollInterval);
+  activeSession=null; showScreen('auth-screen');
+}
+
+// ─── INIT ────────────────────────────────────────────────
+function init() {
+  if(DEMO_MODE) initDemoData();
+  setupAvatarPickers();
+  const saved=localStorage.getItem('mt_current_user');
+  if(saved){currentUser=JSON.parse(saved);enterApp();}
+}
+function setupAvatarPickers() {
+  ['avatar-picker','settings-avatar-picker'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    el.innerHTML=AVATARS.map((e,i)=>`<div class="emoji-option${i===0?' selected':''}" onclick="selectAvatar(this,'${id}')">${e}</div>`).join('');
+  });
+}
+function selectAvatar(el,cid) {
+  document.querySelectorAll(`#${cid} .emoji-option`).forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function enterApp() {
+  showScreen('main-screen'); updateTopBar();
+  // Show admin nav if admin
+  const adminNav=document.getElementById('nav-admin');
+  if(currentUser&&currentUser.isAdmin) adminNav.style.display='flex';
+  else adminNav.style.display='none';
+  navigateTo('home'); loadDashboard();
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────
+const PAGE_TITLES={home:'Home',log:'Log Session',leaderboard:'Leaderboard',group:'Group',admin:'Admin',profile:'Profile'};
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const nav=document.getElementById('nav-'+page); if(nav) nav.classList.add('active');
+  document.getElementById('page-title').textContent=PAGE_TITLES[page]||page;
+  if(page==='home') loadDashboard();
+  if(page==='leaderboard') loadLeaderboard();
+  if(page==='log') initLogPage();
+  if(page==='group') loadActiveSessions();
+  if(page==='admin') loadAdmin();
+  if(page==='profile') loadProfile();
+}
+function updateTopBar() {
+  if(!currentUser) return;
+  document.getElementById('top-avatar').textContent=currentUser.avatar||'🧘';
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────
+async function loadDashboard() {
+  if(!currentUser) return;
+  const h=new Date().getHours(), greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  document.getElementById('greeting-text').textContent=`${greet}, ${currentUser.displayName.split(' ')[0]} 🙏`;
+  const q=QUOTES[new Date().getDate()%QUOTES.length];
+  document.getElementById('daily-quote').textContent=`"${q.text}"`;
+  document.getElementById('daily-quote-author').textContent=`— ${q.author}`;
+  const res=await api('getLogs',{userId:currentUser.id});
+  if(!res.success) return;
+  const allLogs=res.logs;
+  const streak=calcStreak(allLogs);
+  const totalMins=allLogs.reduce((s,l)=>s+l.minutes,0);
+  document.getElementById('streak-count').textContent=streak;
+  document.getElementById('total-mins').textContent=totalMins;
+  const weekLogs=getWeekLogs(allLogs), weekMins=weekLogs.reduce((s,l)=>s+l.minutes,0), weekSessions=weekLogs.filter(l=>l.minutes>0).length;
+  const bestSession=allLogs.length?Math.max(...allLogs.map(l=>l.minutes)):0;
+  document.getElementById('stat-sessions').textContent=weekSessions;
+  document.getElementById('stat-mins').textContent=weekMins;
+  document.getElementById('stat-best').textContent=bestSession?bestSession+'m':'—';
+  const todayLog=allLogs.find(l=>l.date===formatDate(new Date()));
+  const todayMins=todayLog?todayLog.minutes:0, goal=currentUser.goal||15, pct=Math.min(100,Math.round(todayMins/goal*100));
+  document.getElementById('goal-progress-text').textContent=`${todayMins} / ${goal} min`;
+  document.getElementById('goal-fill').style.width=pct+'%';
+  document.getElementById('greeting-sub').textContent=pct>=100?"You've hit your daily goal! 🎉":pct>0?`${pct}% of daily goal done`:"Ready for today's practice?";
+  const recent=[...allLogs].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  const recentEl=document.getElementById('recent-activity');
+  recentEl.innerHTML=recent.length===0?`<div class="empty-state"><div class="empty-icon">🌱</div><p>No sessions yet.<br>Start your journey!</p></div>`:
+    recent.map(l=>{const k=l.minutes>=20?20:l.minutes;return`<div class="recent-log-item"><div class="log-icon-big">${MOOD_MAP[k]||'😶'}</div><div class="log-info"><div class="log-date">${formatDateDisplay(l.date)}</div><div class="log-desc">${MOOD_LABELS[k]||'Not in a mood'}</div>${l.note?`<div class="log-date" style="margin-top:3px">💬 ${l.note.slice(0,50)}</div>`:''}</div><div class="log-duration">${l.minutes}m</div></div>`;}).join('');
+  const lbRes=await api('getLeaderboard',{});
+  if(lbRes.success){const rank=lbRes.leaderboard.findIndex(e=>e.userId===currentUser.id)+1;document.getElementById('stat-rank').textContent=rank?`#${rank}`:'#—';}
+}
+
+function calcStreak(logs) {
+  const logged=new Set(logs.filter(l=>l.minutes>0).map(l=>l.date));
+  let streak=0, d=new Date();
+  for(let i=0;i<365;i++){
+    const s=formatDate(d);
+    if(logged.has(s)){streak++;d.setDate(d.getDate()-1);}
+    else if(i===0){d.setDate(d.getDate()-1);}
+    else break;
+  }
+  return streak;
+}
+function getWeekLogs(logs){const start=getWeekStart();return logs.filter(l=>new Date(l.date)>=start);}
+
+// ─── LOG PAGE ────────────────────────────────────────────
+function initLogPage() { logDate=new Date(); updateLogDateDisplay(); renderMiniCalendar(); loadLogForDate(); }
+function changeLogDate(delta) { logDate.setDate(logDate.getDate()+delta); updateLogDateDisplay(); loadLogForDate(); }
+function updateLogDateDisplay() {
+  const today=new Date(); today.setHours(0,0,0,0);
+  const ld=new Date(logDate); ld.setHours(0,0,0,0);
+  const diff=Math.round((ld-today)/86400000);
+  const label=diff===0?'Today':diff===-1?'Yesterday':diff===1?'Tomorrow':'';
+  document.getElementById('log-date-display').textContent=label||formatDateDisplay(formatDate(logDate));
+  document.getElementById('log-date-sub').textContent=label?formatDateDisplay(formatDate(logDate)):'';
+}
+async function loadLogForDate() {
+  selectedMood=null; document.querySelectorAll('.mood-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('session-note').value='';
+  const res=await api('getLogs',{userId:currentUser.id}); if(!res.success) return;
+  const existing=res.logs.find(l=>l.date===formatDate(logDate));
+  if(existing){
+    selectedMood=existing.minutes;
+    const k=existing.minutes>=20?20:existing.minutes;
+    document.querySelectorAll('.mood-card').forEach(c=>{if(parseInt(c.dataset.minutes)===k)c.classList.add('selected');});
+    document.getElementById('session-note').value=existing.note||'';
+  }
+}
+function selectMood(el) { document.querySelectorAll('.mood-card').forEach(c=>c.classList.remove('selected')); el.classList.add('selected'); selectedMood=parseInt(el.dataset.minutes); }
+async function saveLog() {
+  if(selectedMood===null){showToast('Please select how your session went','error');return;}
+  const btn=document.getElementById('save-log-btn'); btn.textContent='Saving…'; btn.disabled=true;
+  const res=await api('saveLog',{userId:currentUser.id,date:formatDate(logDate),minutes:selectedMood,note:document.getElementById('session-note').value});
+  btn.textContent='Save Session 🌸'; btn.disabled=false;
+  if(res.success){const msgs={0:"Logged! Tomorrow's a new day 🌙",5:"Great start! 🌱",10:"Keep it going! 🔥",15:"Wonderful! ✨",20:"Pure Awesomeness! 🌟"};showToast(msgs[selectedMood>=20?20:selectedMood]||'Saved!','success');renderMiniCalendar();}
+  else showToast(res.error||'Save failed','error');
+}
+async function renderMiniCalendar() {
+  const res=await api('getLogs',{userId:currentUser.id});
+  const logged=new Set(res.success?res.logs.filter(l=>l.minutes>0).map(l=>l.date):[]);
+  const today=new Date(), start=getWeekStart();
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  let html=`<div class="cal-header-days">${days.map(d=>`<div class="cal-header-day">${d}</div>`).join('')}</div><div class="calendar-grid">`;
+  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);const ds=formatDate(d);html+=`<div class="cal-day${ds===formatDate(today)?' today':''}${logged.has(ds)?' has-log':''}">${d.getDate()}</div>`;}
+  html+='</div>';
+  document.getElementById('mini-calendar').innerHTML=html;
+}
+
+// ─── LEADERBOARD ─────────────────────────────────────────
+async function loadLeaderboard() {
+  const res=await api('getLeaderboard',{});
+  if(!res.success){document.getElementById('leaderboard-list').innerHTML='<div class="empty-state"><p>Failed to load</p></div>';return;}
+  const lb=res.leaderboard;
+  const podiumEl=document.getElementById('podium-section');
+  if(lb.length>=2){
+    const order=lb.length>=3?[lb[1],lb[0],lb[2]]:[lb[0],lb[1]];
+    const medals=lb.length>=3?['🥈','🥇','🥉']:['🥇','🥈'];
+    podiumEl.innerHTML=`<div class="podium">${order.map((e,i)=>`<div class="podium-item"><div class="podium-rank">${medals[i]}</div><div class="podium-avatar">${e.avatar}</div><div class="podium-name">${e.displayName.split(' ')[0]}</div><div class="podium-time">${e.minutes}m</div></div>`).join('')}</div>`;
+  } else podiumEl.innerHTML='';
+  const listEl=document.getElementById('leaderboard-list');
+  listEl.innerHTML=lb.length===0?'<div class="empty-state"><div class="empty-icon">🏅</div><p>No sessions this week yet.</p></div>':
+    lb.map((e,i)=>`<div class="lb-item${e.userId===currentUser.id?' me':''}"><div class="lb-rank">${i+1}</div><div class="lb-avatar">${e.avatar}</div><div class="lb-info"><div class="lb-name">${e.displayName}${e.userId===currentUser.id?' (You)':''}</div><div class="lb-sessions">${e.sessions} session${e.sessions!==1?'s':''} this week</div></div><div class="lb-time">${e.minutes}m</div></div>`).join('');
+}
+
+// ─── GROUP SESSION ───────────────────────────────────────
+function selectDuration(el) { document.querySelectorAll('.duration-chip').forEach(c=>c.classList.remove('selected')); el.classList.add('selected'); selectedDurationMin=parseInt(el.dataset.val); }
+
+async function createSession() {
+  const title=document.getElementById('cs-title').value.trim()||'Group Meditation';
+  hideModal('create-session-modal');
+  const res=await api('createSession',{userId:currentUser.id,title,durationMin:selectedDurationMin});
+  if(res.success){activeSession=res.session;showGroupView(res.session);}
+  else showToast(res.error||'Failed to create session','error');
+}
+async function joinSession() {
+  const code=document.getElementById('join-code').value.trim();
+  if(!code||code.length<4){showToast('Enter a valid code','error');return;}
+  hideModal('join-session-modal');
+  const res=await api('joinSession',{userId:currentUser.id,code});
+  if(res.success){activeSession=res.session;showGroupView(res.session);}
+  else showToast(res.error||'Session not found','error');
+}
+
+function showGroupView(session) {
+  document.getElementById('group-home-view').style.display='none';
+  document.getElementById('group-waiting-view').style.display='none';
+  document.getElementById('group-live-view').style.display='none';
+  const isHost=session.hostId===currentUser.id;
+  if(session.status==='waiting'){
+    // Show waiting room
+    document.getElementById('group-waiting-view').style.display='block';
+    document.getElementById('waiting-session-title').textContent=session.title;
+    document.getElementById('waiting-code').textContent=session.code;
+    document.getElementById('waiting-duration-text').textContent=`${session.durationMin} minutes planned`;
+    document.getElementById('host-waiting-controls').style.display=isHost?'flex':'none';
+    document.getElementById('participant-waiting-controls').style.display=isHost?'none':'block';
+    document.getElementById('waiting-status-text').textContent=isHost?`${session.participants.length} in waiting room — start when ready`:'Waiting for host to start…';
+    updateParticipants(session.participants,'waiting-participants',true);
+  } else if(session.status==='active'){
+    // Show live view
+    showLiveView(session, isHost);
+  }
+  // Start polling
+  if(sessionPollInterval) clearInterval(sessionPollInterval);
+  sessionPollInterval=setInterval(pollSession,3000);
+}
+
+function showLiveView(session, isHost) {
+  document.getElementById('group-waiting-view').style.display='none';
+  document.getElementById('group-live-view').style.display='block';
+  document.getElementById('live-session-title').textContent=session.title;
+  document.getElementById('live-code').textContent=session.code;
+  document.getElementById('host-live-controls').style.display=isHost?'flex':'none';
+  document.getElementById('participant-live-controls').style.display=isHost?'none':'block';
+  document.getElementById('live-host-badge').innerHTML=isHost?'<span class="host-badge">👑 You are the host</span>':'';
+  updateParticipants(session.participants,'live-participants',false);
+  // Compute elapsed and start timer
+  const elapsed=session.startedAt?(Date.now()-new Date(session.startedAt).getTime()):0;
+  activeSession={...session,_startedAt:Date.now()-elapsed};
+  tickTimer();
+}
+
+function tickTimer() {
+  if(!activeSession||activeSession.status!=='active') return;
+  const totalSec=activeSession.durationMin*60;
+  const elapsed=Math.floor((Date.now()-activeSession._startedAt)/1000);
+  const remaining=Math.max(0,totalSec-elapsed);
+  const m=Math.floor(remaining/60).toString().padStart(2,'0'), s=(remaining%60).toString().padStart(2,'0');
+  const el=document.getElementById('live-timer'); if(el) el.textContent=`${m}:${s}`;
+  if(remaining<=0){
+    clearInterval(sessionPollInterval);
+    showToast('Session complete! 🌟','success');
+    const mins=activeSession.durationMin;
+    setTimeout(()=>{
+      api('saveLog',{userId:currentUser.id,date:formatDate(new Date()),minutes:mins,note:`Group: ${activeSession.title}`});
+      endSessionUI();
+    },1500);
+    return;
+  }
+  setTimeout(tickTimer,1000);
+}
+
+async function pollSession() {
+  if(!activeSession) return;
+  const res=await api('getSession',{sessionId:activeSession.id});
+  if(!res.success) return;
+  const s=res.session;
+  const isHost=s.hostId===currentUser.id;
+  // Status transitions
+  if(s.status==='ended'||s.status==='cancelled'){
+    clearInterval(sessionPollInterval);
+    if(s.status==='ended') showToast('Session ended 🌙');
+    if(s.status==='cancelled') showToast('Session was cancelled','error');
+    endSessionUI(); return;
+  }
+  if(s.status==='active'&&activeSession.status==='waiting'){
+    // Host started the session — transition to live view
+    showToast('Session started! 🧘','success');
+    const elapsed=s.startedAt?(Date.now()-new Date(s.startedAt).getTime()):0;
+    activeSession={...s,_startedAt:Date.now()-elapsed};
+    document.getElementById('group-waiting-view').style.display='none';
+    showLiveView(s,isHost);
+    tickTimer();
+    return;
+  }
+  // Update participants
+  if(s.status==='waiting') updateParticipants(s.participants,'waiting-participants',true);
+  if(s.status==='active') updateParticipants(s.participants,'live-participants',false);
+  // Update waiting host count
+  if(s.status==='waiting'&&isHost) document.getElementById('waiting-status-text').textContent=`${s.participants.length} in waiting room — start when ready`;
+  activeSession={...s,_startedAt:activeSession._startedAt};
+}
+
+function updateParticipants(participants, containerId, isWaiting) {
+  const allUsers=DEMO_MODE?JSON.parse(localStorage.getItem('mt_users')||'[]'):[];
+  const el=document.getElementById(containerId); if(!el) return;
+  el.innerHTML=participants.map(p=>{
+    const user=allUsers.find(u=>u.id===p.userId);
+    const name=user?user.displayName.split(' ')[0]:'Meditator', avatar=user?user.avatar:'🧘';
+    const isH=activeSession&&p.userId===activeSession.hostId;
+    return `<div class="participant-chip"><span class="participant-dot${isWaiting?' waiting':''}"></span>${avatar} ${name}${isH?' 👑':''}</div>`;
+  }).join('');
+}
+
+async function startMeditationForAll() {
+  if(!activeSession) return;
+  const res=await api('startSession',{sessionId:activeSession.id,userId:currentUser.id});
+  if(res.success){
+    activeSession={...res.session,_startedAt:Date.now()};
+    document.getElementById('group-waiting-view').style.display='none';
+    showLiveView(res.session,true);
+    tickTimer();
+    showToast('Meditation started for everyone! 🧘','success');
+  } else showToast(res.error||'Failed','error');
+}
+
+async function endSessionForAll() {
+  if(!confirm('End this session for all participants?')) return;
+  clearInterval(sessionPollInterval);
+  await api('endSessionForAll',{sessionId:activeSession.id,userId:currentUser.id});
+  const mins=activeSession.durationMin-(Math.floor((Date.now()-activeSession._startedAt)/60000));
+  const logged=Math.max(activeSession.durationMin-Math.max(0,mins), 0);
+  if(logged>0) await api('saveLog',{userId:currentUser.id,date:formatDate(new Date()),minutes:Math.min(logged,activeSession.durationMin),note:`Group session ended early: ${activeSession.title}`});
+  showToast('Session ended for everyone','success');
+  endSessionUI();
+}
+
+async function cancelSession() {
+  if(!confirm('Cancel this waiting room?')) return;
+  clearInterval(sessionPollInterval);
+  await api('cancelSession',{sessionId:activeSession.id,userId:currentUser.id});
+  showToast('Session cancelled');
+  endSessionUI();
+}
+
+async function leaveSession() {
+  if(!confirm('Leave this session?')) return;
+  clearInterval(sessionPollInterval);
+  await api('leaveSession',{sessionId:activeSession.id,userId:currentUser.id});
+  showToast('You left the session');
+  endSessionUI();
+}
+
+async function leaveSessionAsHost() {
+  if(!confirm('Leave? The session will keep running for other participants. You will remain the host.')) return;
+  // Just hide the UI — session keeps going
+  clearInterval(sessionPollInterval);
+  showToast('You left the view (session still running)');
+  endSessionUI();
+}
+
+function leaveWaitingRoom() {
+  if(!confirm('Leave the waiting room?')) return;
+  clearInterval(sessionPollInterval);
+  api('leaveSession',{sessionId:activeSession.id,userId:currentUser.id});
+  endSessionUI();
+}
+
+function endSessionUI() {
+  activeSession=null;
+  document.getElementById('group-home-view').style.display='block';
+  document.getElementById('group-waiting-view').style.display='none';
+  document.getElementById('group-live-view').style.display='none';
+  document.getElementById('join-code').value='';
+  loadActiveSessions();
+}
+
+async function loadActiveSessions() {
+  const res=await api('getActiveSessions',{});
+  const el=document.getElementById('active-sessions-list');
+  if(!res.success||res.sessions.length===0){el.innerHTML=`<div class="empty-state"><div class="empty-icon">🌙</div><p>No active sessions right now.</p></div>`;return;}
+  const allUsers=DEMO_MODE?JSON.parse(localStorage.getItem('mt_users')||'[]'):[];
+  el.innerHTML=res.sessions.map(s=>{
+    const host=allUsers.find(u=>u.id===s.hostId);
+    const hostName=host?host.displayName.split(' ')[0]:'Host';
+    const statusLabel=s.status==='waiting'?'⏳ Waiting to start':'▶ In progress';
+    const timeInfo=s.status==='active'&&s.startedAt?`${s.durationMin-Math.floor((Date.now()-new Date(s.startedAt).getTime())/60000)}m left`:`${s.durationMin}m session`;
+    return `<div class="recent-log-item" style="cursor:pointer" onclick="quickJoin('${s.code}')">
+      <div class="log-icon-big">🧘</div>
+      <div class="log-info"><div class="log-desc">${s.title}</div><div class="log-date">${statusLabel} · ${s.participants.length} joined · ${timeInfo}</div><div class="log-date">Host: ${hostName} · Code: ${s.code}</div></div>
+      <button class="btn btn-primary btn-sm">Join</button></div>`;
+  }).join('');
+}
+
+function quickJoin(code) { document.getElementById('join-code').value=code; joinSession(); }
+
+// ─── ADMIN ───────────────────────────────────────────────
+async function loadAdmin() {
+  if(!currentUser||!currentUser.isAdmin){showToast('Admin access only','error');navigateTo('home');return;}
+  document.getElementById('admin-stats-grid').innerHTML='<div class="spinner-lg" style="grid-column:1/-1"></div>';
+  document.getElementById('admin-user-list').innerHTML='<div class="spinner-lg"></div>';
+  const res=await api('getAdminStats',{});
+  if(!res.success){showToast('Failed to load admin stats','error');return;}
+  adminAllData=res.stats;
+  renderAdminStats(res.stats);
+  renderAdminUsers(res.stats.userStats, adminFilter);
+}
+
+function renderAdminStats(stats) {
+  document.getElementById('admin-stats-grid').innerHTML=`
+    <div class="admin-stat"><div class="as-icon">👥</div><div class="as-value">${stats.totalUsers}</div><div class="as-label">Total Users</div></div>
+    <div class="admin-stat"><div class="as-icon">⏱</div><div class="as-value">${stats.totalMins}</div><div class="as-label">Total Minutes</div></div>
+    <div class="admin-stat"><div class="as-icon">📅</div><div class="as-value">${stats.weekMins}</div><div class="as-label">This Week (min)</div></div>
+    <div class="admin-stat"><div class="as-icon">🧘</div><div class="as-value">${stats.totalSessions}</div><div class="as-label">Total Sessions</div></div>
+    <div class="admin-stat"><div class="as-icon">✅</div><div class="as-value">${stats.activeToday}</div><div class="as-label">Active Today</div></div>
+    <div class="admin-stat"><div class="as-icon">🟢</div><div class="as-value">${stats.activeSessions}</div><div class="as-label">Live Sessions</div></div>`;
+}
+
+function setAdminFilter(filter, el) {
+  adminFilter=filter;
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(adminAllData) renderAdminUsers(adminAllData.userStats, filter);
+}
+
+function renderAdminUsers(userStats, filter) {
+  let sorted=[...userStats];
+  if(filter==='week') sorted.sort((a,b)=>b.weekMins-a.weekMins);
+  else if(filter==='streak') sorted.sort((a,b)=>b.streak-a.streak);
+  else sorted.sort((a,b)=>b.totalMins-a.totalMins);
+
+  document.getElementById('admin-user-list').innerHTML=sorted.map(u=>`
+    <div class="admin-user-row" onclick="openUserDrill('${u.id}')">
+      <div class="aur-avatar">${u.avatar}</div>
+      <div class="aur-info">
+        <div class="aur-name">${u.displayName}${u.isAdmin?'  🛡️':''}</div>
+        <div class="aur-meta">@${u.username} · 🔥${u.streak}d streak · Last: ${u.lastActive}</div>
+      </div>
+      <div class="aur-stats">
+        <div class="aur-mins">${filter==='week'?u.weekMins+'m wk':u.totalMins+'m'}</div>
+        <div class="aur-sessions">${u.sessions} sessions</div>
+      </div>
+      <div class="aur-chevron">›</div>
+    </div>`).join('');
+}
+
+async function openUserDrill(userId) {
+  showModal('user-drill-modal');
+  document.getElementById('drill-content').innerHTML='<div class="spinner-lg"></div>';
+  // Reuse cached data
+  let userStat=adminAllData&&adminAllData.userStats.find(u=>u.id===userId);
+  if(!userStat){const res=await api('getAdminStats',{});if(res.success){adminAllData=res.stats;userStat=res.stats.userStats.find(u=>u.id===userId);}}
+  if(!userStat){document.getElementById('drill-content').innerHTML='<p>User not found.</p>';return;}
+  const badges=buildBadges(userStat);
+  document.getElementById('drill-content').innerHTML=`
+    <div class="drill-header">
+      <div class="d-avatar">${userStat.avatar}</div>
+      <h3>${userStat.displayName}${userStat.isAdmin?' 🛡️':''}</h3>
+      <p>@${userStat.username} · Member since ${userStat.createdAt?new Date(userStat.createdAt).toLocaleDateString():'—'}</p>
+      ${badges.length?`<div class="profile-badges" style="margin-top:10px">${badges.map(b=>`<div class="badge-chip">${b}</div>`).join('')}</div>`:''}
+    </div>
+    <div class="drill-stats">
+      <div class="drill-stat"><div class="ds-val">${userStat.totalMins}</div><div class="ds-lbl">Total Min</div></div>
+      <div class="drill-stat"><div class="ds-val">${userStat.sessions}</div><div class="ds-lbl">Sessions</div></div>
+      <div class="drill-stat"><div class="ds-val">${userStat.streak}</div><div class="ds-lbl">🔥 Streak</div></div>
+    </div>
+    <div class="drill-stats">
+      <div class="drill-stat"><div class="ds-val">${userStat.weekMins}</div><div class="ds-lbl">This Wk</div></div>
+      <div class="drill-stat"><div class="ds-val">${userStat.best}</div><div class="ds-lbl">Best (min)</div></div>
+      <div class="drill-stat"><div class="ds-val">${userStat.goal||15}</div><div class="ds-lbl">Goal/day</div></div>
+    </div>
+    <div class="section-title" style="margin-top:16px;margin-bottom:10px">Recent Sessions</div>
+    <div>${userStat.recentLogs.length===0?'<div class="empty-state" style="padding:20px"><p>No sessions logged yet.</p></div>':
+      userStat.recentLogs.map(l=>{const k=l.minutes>=20?20:l.minutes;return`<div class="drill-log-item"><div style="font-size:24px">${MOOD_MAP[k]||'😶'}</div><div style="flex:1"><div style="font-size:13px;font-weight:600">${MOOD_LABELS[k]||'Not in a mood'}</div><div style="font-size:12px;color:var(--text-muted)">${formatDateDisplay(l.date)}</div>${l.note?`<div style="font-size:11px;color:var(--text-muted);margin-top:2px">💬 ${l.note.slice(0,60)}</div>`:''}</div><div class="log-duration">${l.minutes}m</div></div>`;}).join('')
+    }</div>
+    <div class="section-title" style="margin-top:16px;margin-bottom:8px">Last 28 Days</div>
+    ${buildMiniHeatmap(userStat.recentLogs)}`;
+}
+
+function buildMiniHeatmap(logs) {
+  const map={};logs.forEach(l=>{map[l.date]=(map[l.date]||0)+l.minutes;});
+  let html='<div style="display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-bottom:12px">';
+  for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=formatDate(d);const m=map[ds]||0;const lv=m===0?0:m<10?1:m<15?2:m<20?3:4;html+=`<div style="aspect-ratio:1;border-radius:2px;background:${['var(--surface2)','#d4c8f5','#a991ed','#7c6fcd','#5a4fb3'][lv]}" title="${ds}: ${m}min"></div>`;}
+  return html+'</div>';
+}
+
+function buildBadges(u) {
+  const b=[];
+  if(u.streak>=7) b.push('🔥 Week Warrior');
+  if(u.streak>=30) b.push('💎 Month Master');
+  if(u.sessions>=10) b.push('🌱 10 Sessions');
+  if(u.sessions>=50) b.push('🧘 50 Sessions');
+  if(u.best>=20) b.push('🌟 20 Min Club');
+  if(u.totalMins>=60) b.push('⏱ 1 Hour Club');
+  return b;
+}
+
+// ─── PROFILE ─────────────────────────────────────────────
+async function loadProfile() {
+  if(!currentUser) return;
+  document.getElementById('profile-avatar-big').textContent=currentUser.avatar||'🧘';
+  document.getElementById('profile-display-name').textContent=currentUser.displayName;
+  document.getElementById('profile-username-tag').textContent=`@${currentUser.username}${currentUser.isAdmin?' 🛡️ Admin':''}`;
+  document.getElementById('ps-joined').textContent=currentUser.createdAt?new Date(currentUser.createdAt).toLocaleDateString():'—';
+  const sg=document.getElementById('settings-goal'); if(sg) sg.value=currentUser.goal||15;
+  const sp=document.getElementById('settings-avatar-picker');
+  if(sp) sp.querySelectorAll('.emoji-option').forEach(el=>el.classList.toggle('selected',el.textContent===currentUser.avatar));
+  const res=await api('getLogs',{userId:currentUser.id}); if(!res.success) return;
+  const logs=res.logs;
+  const totalMins=logs.reduce((s,l)=>s+l.minutes,0), totalSessions=logs.filter(l=>l.minutes>0).length;
+  const bestSession=logs.length?Math.max(...logs.map(l=>l.minutes)):0, streak=calcStreak(logs);
+  document.getElementById('ps-streak').textContent=`${streak} day${streak!==1?'s':''}`;
+  document.getElementById('ps-total').textContent=`${totalMins} min`;
+  document.getElementById('ps-sessions').textContent=totalSessions;
+  document.getElementById('ps-best').textContent=bestSession?`${bestSession} min`:'—';
+  const badges=buildBadges({streak,sessions:totalSessions,best:bestSession,totalMins});
+  document.getElementById('profile-badges').innerHTML=badges.map(b=>`<div class="badge-chip">${b}</div>`).join('');
+  // Heatmap
+  const logMap={};logs.forEach(l=>{logMap[l.date]=(logMap[l.date]||0)+l.minutes;});
+  let heatHtml='';
+  for(let i=90;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=formatDate(d);const m=logMap[ds]||0;const lv=m===0?0:m<10?1:m<15?2:m<20?3:4;heatHtml+=`<div class="heatmap-cell level-${lv}" title="${ds}: ${m} min"></div>`;}
+  document.getElementById('heatmap-grid').innerHTML=heatHtml;
+}
+async function saveProfile() {
+  const goal=document.getElementById('settings-goal').value;
+  const avatar=document.querySelector('#settings-avatar-picker .emoji-option.selected')?.textContent||currentUser.avatar;
+  const res=await api('updateProfile',{userId:currentUser.id,avatar,goal});
+  if(res.success){currentUser={...currentUser,avatar,goal:parseInt(goal)};localStorage.setItem('mt_current_user',JSON.stringify(currentUser));updateTopBar();showToast('Saved! ✨','success');loadProfile();}
+  else showToast('Save failed','error');
+}
+
+// ─── MODALS ──────────────────────────────────────────────
+function showModal(id){document.getElementById(id).classList.add('active');}
+function hideModal(id){document.getElementById(id).classList.remove('active');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('active');}));
+
+// ─── TOAST ───────────────────────────────────────────────
+function showToast(msg,type='') {
+  const el=document.createElement('div'); el.className='toast '+type; el.textContent=msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+
+// ─── HELPERS ─────────────────────────────────────────────
+function formatDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function formatDateDisplay(ds){const d=new Date(ds+'T00:00:00');return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});}
+
+init();
+</script>
+</body>
+</html>
