@@ -592,7 +592,7 @@
 // ═══════════════════════════════════════════════════════════
 //  CONFIG
 // ═══════════════════════════════════════════════════════════
-const API_URL = 'https://script.google.com/macros/s/AKfycbybzZl0u199xeqo9Q0P757RXBxgUYNcTQ-6q2yBvn-L7Di1WjeOlCKwtS9S_Ggiuk0zEQ/exec';
+const API_URL = 'YOUR_APPS_SCRIPT_URL_HERE';
 const DEMO_MODE = !API_URL || API_URL === 'YOUR_APPS_SCRIPT_URL_HERE';
 
 // ─── STATE ───────────────────────────────────────────────
@@ -655,10 +655,12 @@ function genId() { return Math.random().toString(36).slice(2,10); }
 function hashPw(pw) { let h=0; for(let i=0;i<pw.length;i++){h=((h<<5)-h)+pw.charCodeAt(i);h|=0;} return h.toString(16); }
 
 // ─── API LAYER ───────────────────────────────────────────
+// Uses GET + URL params to avoid CORS preflight (Apps Script limitation)
 async function api(action, data={}) {
   if (DEMO_MODE) return demoApi(action, data);
   try {
-    const res = await fetch(API_URL, { method:'POST', body:JSON.stringify({action,...data}), headers:{'Content-Type':'text/plain'} });
+    const payload = encodeURIComponent(JSON.stringify({ action, ...data }));
+    const res = await fetch(`${API_URL}?data=${payload}`, { method: 'GET' });
     return await res.json();
   } catch(e) { return { success:false, error:e.message }; }
 }
